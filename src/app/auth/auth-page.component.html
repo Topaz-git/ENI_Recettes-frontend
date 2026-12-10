@@ -1,0 +1,70 @@
+<main class="auth-page">
+  <a class="brand" routerLink="/" aria-label="Retour à l’accueil">
+    <span aria-hidden="true">🍳</span> Le Carnet Gourmand
+  </a>
+
+  <section class="auth-card">
+    <p class="kicker">Le Carnet Gourmand</p>
+    <h1>{{ mode === 'register' ? 'Créer un compte' : 'Connexion' }}</h1>
+
+    @if (auth.error()) {
+      <p class="message message--error" role="alert">{{ auth.error() }}</p>
+    }
+
+    <form (submit)="$event.preventDefault(); onSubmit($event)">
+      <label for="username">Nom d’utilisateur</label>
+      <input
+        id="username"
+        name="username"
+        type="text"
+        autocomplete="username"
+        required
+        maxlength="150"
+      />
+
+      <label for="password">Mot de passe</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        [attr.autocomplete]="mode === 'register' ? 'new-password' : 'current-password'"
+        [attr.minlength]="mode === 'register' ? 8 : null"
+        required
+      />
+
+      @if (mode === 'register') {
+        <label for="password_confirmation">Confirmer le mot de passe</label>
+        <input
+          id="password_confirmation"
+          name="password_confirmation"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+      }
+
+      @if (error()) {
+        <p class="message message--error" role="alert">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          En cours…
+        } @else {
+          {{ mode === 'register' ? 'Créer mon compte' : 'Se connecter' }}
+        }
+      </button>
+    </form>
+
+    <p class="switch">
+      @if (mode === 'register') {
+        Déjà inscrit ?
+        <a routerLink="/login">Se connecter</a>
+      } @else {
+        Pas encore de compte ?
+        <a routerLink="/register">Créer un compte</a>
+      }
+    </p>
+  </section>
+</main>

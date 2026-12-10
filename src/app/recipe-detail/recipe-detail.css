@@ -1,0 +1,92 @@
+.rating-panel {
+  --tomato-dark: #a53422;
+  --olive: #5f6b3a;
+  --muted: #8a7766;
+  --line: #ecdfcc;
+
+  margin-top: 40px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffaf3;
+}
+
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.delete-button {
+  padding: 8px 12px;
+  border: 1px solid var(--tomato-dark);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tomato-dark);
+  cursor: pointer;
+  font: inherit;
+}
+
+.delete-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.rating-panel h2 {
+  margin-top: 0;
+}
+
+.rating-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.rating-summary span {
+  color: var(--muted);
+}
+
+.rating-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.rating-form label {
+  font-weight: 600;
+}
+
+.rating-form select,
+.rating-form button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.rating-form button {
+  border-color: var(--tomato-dark);
+  background: var(--tomato-dark);
+  color: #fff;
+  cursor: pointer;
+}
+
+.rating-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.rating-message {
+  margin-bottom: 0;
+  color: var(--olive);
+}
+
+.rating-message--error {
+  color: var(--tomato-dark);
+}

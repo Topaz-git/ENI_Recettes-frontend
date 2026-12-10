@@ -1,0 +1,179 @@
+<header class="header">
+  <div class="header__inner">
+    <a class="brand" routerLink="/" aria-label="Accueil">
+      <span class="brand__icon" aria-hidden="true">🍳</span>
+      <span class="brand__name">Le Carnet Gourmand</span>
+    </a>
+
+    <form class="search" role="search" (submit)="$event.preventDefault()">
+      <label class="visually-hidden" for="search">Rechercher une recette</label>
+      <input
+        id="search"
+        type="search"
+        placeholder="Rechercher une recette, un auteur, une catégorie…"
+        [value]="query()"
+        (input)="onSearch($event)"
+        autocomplete="off"
+      />
+      <button type="submit" aria-label="Rechercher">🔍</button>
+    </form>
+
+    <nav class="account-nav" aria-label="Compte">
+      @if (auth.user(); as user) {
+        <span>{{ user.username }}</span>
+        <button type="button" class="account-nav__button" (click)="logout()">Déconnexion</button>
+      } @else {
+        <a routerLink="/login">Connexion</a>
+        <a routerLink="/register">Créer un compte</a>
+      }
+    </nav>
+  </div>
+
+  <div class="hero">
+    <p class="hero__kicker">Cuisine maison</p>
+    <h1>Des recettes qui donnent faim</h1>
+  </div>
+</header>
+
+<main class="page">
+  @if (accountError()) {
+    <p class="account-error" role="alert">{{ accountError() }}</p>
+  }
+
+  @if (auth.user()) {
+    <section aria-labelledby="my-recipes-title">
+      <h2 id="my-recipes-title" class="section-title"><span>Mes recettes</span></h2>
+      <p><a routerLink="/ajout" class="link">+ Ajouter une recette</a></p>
+
+      @if (isLoading()) {
+        <p>Chargement de vos recettes…</p>
+      } @else if (ownRecipes().length === 0) {
+        <p class="empty">Vous n’avez pas encore publié de recette.</p>
+      } @else {
+        <div class="grid">
+          @for (recipe of ownRecipes(); track recipe.id) {
+            <article class="card">
+              <div class="card__visual" aria-hidden="true">{{ emoji(recipe) }}</div>
+              <div class="card__body">
+                <p class="tag">{{ recipe.category }}</p>
+                <h3>
+                  <a [routerLink]="['/recipe', recipe.recipe_title]">{{ recipe.recipe_title }}</a>
+                </h3>
+                <p class="meta">
+                  <a [routerLink]="['/edit', recipe.recipe_title]" class="link">Modifier</a>
+                  <a [routerLink]="['/recipe', recipe.recipe_title]" class="link">Voir</a>
+                </p>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (error()) {
+    <p class="account-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (!isSearching()) {
+    <section aria-labelledby="top-title">
+      <h2 id="top-title" class="section-title">
+        <span>Les stars du moment</span>
+      </h2>
+
+      <div class="featured">
+        @for (recipe of featured(); track recipe.id; let i = $index) {
+          <article class="feature" [class.feature--first]="i === 0">
+            <div class="feature__visual" aria-hidden="true">
+              <span class="feature__emoji">{{ emoji(recipe) }}</span>
+              <span class="medal">N° {{ i + 1 }}</span>
+            </div>
+            <div class="feature__body">
+              <p class="tag">{{ recipe.category }} · {{ recipe.cuisine }}</p>
+              <h3>
+                <a [routerLink]="['/recipe', recipe.recipe_title]">{{ recipe.recipe_title }}</a>
+              </h3>
+              <p class="description">{{ recipe.description }}</p>
+              <p class="rating">
+                <span class="stars" aria-hidden="true">{{ stars(recipe) }}</span>
+                <span>{{ recipe.rating }} / 5</span>
+                <span class="muted">({{ recipe.vote_count }} avis)</span>
+              </p>
+              <p class="meta">
+                <span>⏱ {{ totalTime(recipe) }} min</span>
+                <span>👩‍🍳 {{ recipe.author }}</span>
+                <a [routerLink]="['/recipe', recipe.recipe_title]" class="link">Voir la recette</a>
+              </p>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <section aria-labelledby="all-title">
+    <h2 id="all-title" class="section-title">
+      <span>{{ isSearching() ? 'Résultats de la recherche' : 'Toutes nos recettes' }}</span>
+    </h2>
+
+    @if (isSearching()) {
+      <p class="results-info">
+        {{ others().length }} recette(s) pour « {{ query() }} »
+        <button type="button" class="link" (click)="clear()">Effacer</button>
+      </p>
+    }
+
+    @if (isLoading()) {
+      <p>Chargement des recettes…</p>
+    } @else if (others().length === 0) {
+      <p class="empty">Aucune recette ne correspond à votre recherche. 🥄</p>
+    } @else {
+      <div class="grid">
+        @for (recipe of others(); track recipe.id) {
+          <article class="card">
+            <div class="card__visual" aria-hidden="true">{{ emoji(recipe) }}</div>
+            <div class="card__body">
+              <p class="tag">{{ recipe.category }}</p>
+              <h3>
+                <a [routerLink]="['/recipe', recipe.recipe_title]">{{ recipe.recipe_title }}</a>
+              </h3>
+              <p class="rating">
+                <span class="stars" aria-hidden="true">{{ stars(recipe) }}</span>
+                <span>{{ recipe.rating }}</span>
+                <span class="muted">({{ recipe.vote_count }})</span>
+              </p>
+              <p class="meta">
+                <span>⏱ {{ totalTime(recipe) }} min</span>
+                <span>{{ recipe.author }}</span>
+              </p>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (!isLoading() && totalRecipes() > 0) {
+      <nav aria-label="Pagination des recettes">
+        <button
+          type="button"
+          class="link"
+          [disabled]="previousPageUrl() === null"
+          (click)="goToPreviousPage()"
+        >
+          Précédent
+        </button>
+        <span>Page {{ currentPage() }} · {{ totalRecipes() }} recettes</span>
+        <button
+          type="button"
+          class="link"
+          [disabled]="nextPageUrl() === null"
+          (click)="goToNextPage()"
+        >
+          Suivante
+        </button>
+      </nav>
+    }
+  </section>
+</main>
+
+<footer class="footer">Le Carnet Gourmand · Bon appétit !</footer>

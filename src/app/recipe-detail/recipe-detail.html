@@ -1,0 +1,84 @@
+<header class="header">
+  <div class="header__inner">
+    <a class="brand" routerLink="/" aria-label="Accueil">
+      <span class="brand__icon" aria-hidden="true">🍳</span>
+      <span class="brand__name">Le Carnet Gourmand</span>
+    </a>
+    <a routerLink="/">← Retour aux recettes</a>
+  </div>
+
+  <div class="hero">
+    @if (recipe(); as current) {
+      <h1>{{ current.recipe_title }}</h1>
+      <p>{{ current.description }}</p>
+    } @else if (error()) {
+      <p>{{ error() }}</p>
+    } @else {
+      <p>Chargement de la recette…</p>
+    }
+  </div>
+</header>
+
+<main class="page">
+  @if (recipe(); as current) {
+    @if (canManage()) {
+      <div class="recipe-actions">
+        <a [routerLink]="['/edit', current.recipe_title]" class="link">Modifier ma recette</a>
+        <button type="button" class="delete-button" [disabled]="isDeleting()" (click)="deleteOwnRecipe()">
+          {{ isDeleting() ? 'Suppression…' : 'Supprimer ma recette' }}
+        </button>
+      </div>
+    }
+    @if (deleteError()) {
+      <p class="rating-message rating-message--error" role="alert">{{ deleteError() }}</p>
+    }
+
+    <p><strong>Auteur :</strong> {{ current.author }}</p>
+    <p><strong>Catégorie :</strong> {{ current.category }}</p>
+    <p><strong>Cuisine :</strong> {{ current.cuisine }}</p>
+    <p><strong>Préparation :</strong> {{ current.prep_time }} min</p>
+    <p><strong>Cuisson :</strong> {{ current.cook_time ?? 'Non précisée' }} min</p>
+
+    <h2>Ingrédients</h2>
+    <p>{{ current.ingredients || 'Non renseignés' }}</p>
+
+    <h2>Instructions</h2>
+    <p>{{ current.instructions || 'Non renseignées' }}</p>
+
+    <section class="rating-panel" aria-labelledby="rating-title">
+      <h2 id="rating-title">Votre avis</h2>
+      <p class="rating-summary">
+        <strong>Note moyenne :</strong> {{ current.rating }} / 5
+        <span>({{ current.vote_count }} avis)</span>
+      </p>
+
+      <form class="rating-form" (submit)="$event.preventDefault(); submitVote()">
+        <label for="rating">Attribuez une note</label>
+        <select
+          id="rating"
+          name="rating"
+          required
+          [value]="selectedRating() ?? ''"
+          (change)="onRatingChange($event)"
+        >
+          <option value="" disabled>Choisir une note</option>
+          <option value="5">5 — Excellent</option>
+          <option value="4">4 — Très bien</option>
+          <option value="3">3 — Bien</option>
+          <option value="2">2 — Moyen</option>
+          <option value="1">1 — À améliorer</option>
+        </select>
+        <button type="submit" [disabled]="selectedRating() === null || isSubmitting()">
+          {{ isSubmitting() ? 'Enregistrement…' : 'Noter cette recette' }}
+        </button>
+      </form>
+
+      @if (voteSuccess()) {
+        <p class="rating-message" role="status">{{ voteSuccess() }}</p>
+      }
+      @if (voteError()) {
+        <p class="rating-message rating-message--error" role="alert">{{ voteError() }}</p>
+      }
+    </section>
+  }
+</main>

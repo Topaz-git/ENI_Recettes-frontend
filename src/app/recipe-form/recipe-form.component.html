@@ -1,0 +1,212 @@
+<header class="header">
+  <div class="header__inner">
+    <a class="brand" routerLink="/" aria-label="Accueil">
+      <span class="brand__icon" aria-hidden="true">🍳</span>
+      <span class="brand__name">Le Carnet Gourmand</span>
+    </a>
+    <a class="back" routerLink="/">← Retour aux recettes</a>
+  </div>
+
+  <div class="hero">
+    <p class="hero__kicker">{{ recipe() ? 'Modification' : 'Nouvelle recette' }}</p>
+    <h1>
+      @if (recipe(); as current) {
+        Modifier « {{ current.recipe_title }} »
+      } @else {
+        Partagez votre recette
+      }
+    </h1>
+  </div>
+</header>
+
+<main class="page">
+  @if (error()) {
+    <p class="form__error" role="alert">{{ error() }}</p>
+  }
+
+  @if (isLoading()) {
+    <p>Chargement de la recette…</p>
+  } @else if (!isEdit || recipe()) {
+  <form class="form" (submit)="$event.preventDefault(); onSubmit($event)" autocomplete="off">
+    <p class="form__hint"><span class="required" aria-hidden="true">*</span> Champ obligatoire</p>
+
+    <fieldset>
+      <legend><span aria-hidden="true">🥘</span> L'essentiel</legend>
+
+      <div class="field field--full">
+        <label for="recipe_title">Nom de la recette <span class="required" aria-hidden="true">*</span></label>
+        <input
+          id="recipe_title" name="recipe_title" type="text" required maxlength="255"
+          placeholder="Ex. : Tarte aux pommes de grand-mère"
+          [value]="recipe()?.recipe_title ?? ''"
+        />
+      </div>
+
+      <div class="field field--full">
+        <label for="description">Description</label>
+        <textarea
+          id="description" name="description" rows="3" maxlength="2000"
+          placeholder="Quelques mots pour donner envie…"
+          [value]="recipe()?.description ?? ''"
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="category">Catégorie <span class="required" aria-hidden="true">*</span></label>
+        <input
+          id="category" name="category" type="text" required maxlength="100" list="categories"
+          placeholder="Entrée, Plat, Dessert…"
+          [value]="recipe()?.category ?? ''"
+        />
+        <datalist id="categories">
+          <option value="Entrée"></option>
+          <option value="Plat"></option>
+          <option value="Dessert"></option>
+          <option value="Boisson"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="cuisine">Cuisine</label>
+        <input
+          id="cuisine" name="cuisine" type="text" maxlength="100" list="cuisines"
+          placeholder="Française, Italienne…"
+          [value]="recipe()?.cuisine ?? ''"
+        />
+        <datalist id="cuisines">
+          <option value="Française"></option>
+          <option value="Italienne"></option>
+          <option value="Espagnole"></option>
+          <option value="Asiatique"></option>
+          <option value="Américaine"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="course">Moment du repas</label>
+        <input
+          id="course" name="course" type="text" maxlength="100" list="courses"
+          placeholder="Déjeuner, Dîner, Goûter…"
+          [value]="recipe()?.course ?? ''"
+        />
+        <datalist id="courses">
+          <option value="Petit-déjeuner"></option>
+          <option value="Déjeuner"></option>
+          <option value="Goûter"></option>
+          <option value="Dîner"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="diet">Régime</label>
+        <input
+          id="diet" name="diet" type="text" maxlength="100" list="diets"
+          placeholder="Végétarien, Végan…"
+          [value]="recipe()?.diet ?? ''"
+        />
+        <datalist id="diets">
+          <option value="Végétarien"></option>
+          <option value="Végan"></option>
+          <option value="Sans gluten"></option>
+          <option value="Sans lactose"></option>
+        </datalist>
+      </div>
+    </fieldset>
+
+    <!-- Temps -->
+    <fieldset>
+      <legend><span aria-hidden="true">⏱</span> Temps</legend>
+
+      <div class="field">
+        <label for="prep_time">Préparation</label>
+        <div class="unit">
+          <input
+            id="prep_time" name="prep_time" type="number" inputmode="numeric"
+            min="0" max="10080" step="1" placeholder="15"
+            [value]="recipe()?.prep_time ?? ''"
+          />
+          <span>min</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cook_time">Cuisson</label>
+        <div class="unit">
+          <input
+            id="cook_time" name="cook_time" type="number" inputmode="numeric"
+            min="0" max="10080" step="1" placeholder="30"
+            [value]="recipe()?.cook_time ?? ''"
+          />
+          <span>min</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span aria-hidden="true">📝</span> Ingrédients et préparation</legend>
+
+      <div class="field field--full">
+        <label for="ingredients">Ingrédients <span class="required" aria-hidden="true">*</span></label>
+        <textarea
+          id="ingredients" name="ingredients" rows="6" required maxlength="5000"
+          placeholder="Un ingrédient par ligne&#10;250 g de farine&#10;4 œufs&#10;50 cl de lait"
+          [value]="recipe()?.ingredients ?? ''"
+        ></textarea>
+        <small>Un ingrédient par ligne.</small>
+      </div>
+
+      <div class="field field--full">
+        <label for="instructions">Instructions <span class="required" aria-hidden="true">*</span></label>
+        <textarea
+          id="instructions" name="instructions" rows="9" required maxlength="20000"
+          placeholder="Décrivez les étapes de la recette…"
+          [value]="recipe()?.instructions ?? ''"
+        ></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span aria-hidden="true">👩‍🍳</span> Informations complémentaires</legend>
+
+      <div class="field">
+        <strong>Auteur</strong>
+        <p>{{ recipe()?.author ?? auth.user()?.username }}</p>
+      </div>
+
+      <div class="field">
+        <label for="tags">Mots-clés</label>
+        <input
+          id="tags" name="tags" type="text" maxlength="1000"
+          placeholder="crêpes, goûter, rapide"
+          [value]="recipe()?.tags ?? ''"
+        />
+        <small>Séparés par des virgules.</small>
+      </div>
+
+      <div class="field field--full">
+        <label for="url">Lien vers la recette d'origine</label>
+        <input
+          id="url" name="url" type="url" maxlength="500"
+          placeholder="https://…"
+          [value]="recipe()?.url ?? ''"
+        />
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      @if (recipe()) {
+        <button type="button" class="btn btn--danger" [disabled]="isDeleting()" (click)="onDelete()">
+          {{ isDeleting() ? 'Suppression…' : '🗑 Supprimer' }}
+        </button>
+      }
+      <span class="actions__spacer"></span>
+      <button type="button" class="btn btn--ghost" (click)="onCancel()">Annuler</button>
+      <button type="submit" class="btn btn--primary" [disabled]="isSaving()">
+        {{ isSaving() ? 'Enregistrement…' : (recipe() ? 'Enregistrer les modifications' : 'Publier la recette') }}
+      </button>
+    </div>
+  </form>
+  }
+</main>
+
+<footer class="footer">Le Carnet Gourmand · Bon appétit !</footer>
