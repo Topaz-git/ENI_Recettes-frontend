@@ -1,0 +1,31 @@
+name: Angular CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - name: Vérifier les dépendances
+        run: npm audit
+
+      - name: Exécuter les tests
+        run: npm test -- --watch=false
+
+      - name: Construire Angular
+        run: npm run build
